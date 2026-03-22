@@ -1,8 +1,10 @@
 from flask import Blueprint, request, jsonify, Response, stream_with_context
 from app.models import Conversation, TutorFeedback, db
 from app.utils.decorators import jwt_required_custom
-from app.services.ai_gateway import ai_gateway
+from app.services.semantic_tutor import stream_semantic_tutor_response
+from app.services.local_ai import stream_local_tutor_response  # Add the general AI back!
 from datetime import datetime
+from app.models import db, Content
 import json
 
 tutor_bp = Blueprint('tutor', __name__, url_prefix='/api/v1/tutor')
@@ -66,17 +68,42 @@ def ask_tutor(current_user):
             {'role': msg['role'], 'content': msg['content']}
             for msg in conversation.messages[-10:]  # Last 10 for context
         ]
+        # 1. Safely check if the frontend gave us a document ID
+        # 1. Check if we are searching one document, or ALL documents
+        content_id = data.get('content_id')
+        master_text = ""
         
-        # Stream response
+        if content_id:
+            # User is in a specific document's chat
+            content = db.session.get(Content, content_id)
+            if content and content.original_text:
+                master_text = content.original_text
+        else:
+            # User is in the Global Chat! Grab ALL their uploaded documents.
+            # We filter by current_user.id so they only search their own files.
+            all_user_content = Content.query.filter_by(user_id=current_user.id).all()
+            
+            # Extract the text from all documents and stitch them together
+            texts = [doc.original_text for doc in all_user_content if doc.original_text]
+            master_text = "\n\n".join(texts)
+
+        # 2. Stream the response
         def generate():
             full_response = []
-            for chunk in ai_gateway.stream_tutor_response(
-                user_message, 
-                conversation_history[:-1],  # Exclude current message
-                depth
-            ):
+            
+            # --- UPGRADED DUAL-BRAIN ROUTING ---
+            if master_text.strip():
+                # We have text (either from 1 doc or all of them). Use SBERT!
+                generator = stream_semantic_tutor_response(user_message, master_text)
+            else:
+                # The user hasn't uploaded ANY documents yet. Fallback to general AI.
+                generator = stream_local_tutor_response(user_message, conversation_history[:-1], depth)
+            
+            # Read from whichever generator we selected
+            for chunk in generator:
                 full_response.append(chunk)
                 yield f"data: {json.dumps({'chunk': chunk})}\n\n"
+            # -----------------------------------
             
             # Save assistant response
             assistant_msg = {

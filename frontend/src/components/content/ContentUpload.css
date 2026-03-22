@@ -1,0 +1,197 @@
+/* ContentUpload.css - Aligned with Bento UI */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+
+.upload-page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 20px;
+}
+
+.upload-bento-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 900px; /* Aligned with your Analytics Dashboard width */
+    padding: 40px;
+    border-radius: 24px;
+    border: 1px solid #eef2f6;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+}
+
+.upload-header h1 {
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.upload-header p {
+    color: #64748b;
+    margin-top: 5px;
+    margin-bottom: 30px;
+}
+
+/* Input Styling */
+.input-label {
+    display: block;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.bento-input-field {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #fcfcfd;
+    margin-bottom: 25px;
+    font-size: 1rem;
+}
+
+/* THE DROP BOX (ALIGNED) */
+.bento-drop-box-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    border: 2px dashed #cbd5e1; /* The classic drop look, but softer color */
+    border-radius: 20px;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.bento-drop-box-container:hover {
+    background: #f1f5f9;
+    border-color: #6366f1; /* Your Indigo UI color */
+}
+
+.folder-icon-bg {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.drop-box-text {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.main-instruction {
+    font-weight: 600;
+    color: #334155;
+    font-size: 1.1rem;
+}
+
+.sub-instruction {
+    color: #6366f1; /* Highlighted to show it's interactive */
+    font-weight: 600;
+}
+
+.file-limit-info {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-top: 10px;
+}
+
+/* BUTTONS (ALIGNED) */
+.upload-footer-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.btn-cancel-ghost {
+    background: #f1f5f9;
+    border: none;
+    color: #475569;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+/* Feedback when a file is being dragged over the box */
+.bento-drop-box-container.dragging {
+    border-color: #6366f1;
+    background-color: #eef2ff;
+    transform: scale(1.02);
+}
+
+/* Feedback when a file is successfully attached */
+.bento-drop-box-container.has-file {
+    border-style: solid;
+    border-color: #10b981; /* Green border for success */
+    background-color: #f0fdf4;
+}
+
+.bento-drop-box-container {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 1. Add breathing room at the top of the card */
+.upload-bento-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 900px; 
+    padding: 60px 40px; /* Increased top padding from 40px to 60px */
+    border-radius: 24px;
+    border: 1px solid #eef2f6;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+}
+
+/* 2. Add a clear gap below the header */
+.upload-header {
+    margin-bottom: 45px; /* Added significant space between text and input */
+}
+
+.upload-header h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 12px;
+}
+
+/* 3. Ensure the Title label has its own space */
+.upload-input-group {
+    margin-bottom: 35px; /* Spacing between the title input and the green drop box */
+}
+
+.input-label {
+    display: block;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px; /* Pulls the label away from the input field */
+}
+
+/* 4. Clean up the Input Field */
+.bento-input-field {
+    width: 100%;
+    padding: 16px 20px; /* Made it taller for a more modern feel */
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    background: #fcfcfd;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+.btn-bento-upload-action {
+    background: #6366f1; /* Matching your 'Edit Profile' and 'Generate' buttons */
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.btn-bento-upload-action:disabled {
+    opacity: 0.5;
+    background: #94a3b8;
+}

@@ -133,12 +133,12 @@ def login():
     if not user or not bcrypt.check_password_hash(user.password_hash, password):
         return jsonify({'error': 'Invalid email or password'}), 401
     
-    if not user.is_verified:
-        return jsonify({'error': 'Email not verified. Please check your email.'}), 403
+   # if not user.is_verified:
+    #    return jsonify({'error': 'Email not verified. Please check your email.'}), 403
     
     # Generate tokens
-    access_token = create_access_token(identity=user.id)
-    refresh_token = create_refresh_token(identity=user.id)
+    access_token = create_access_token(identity=str(user.id))
+    refresh_token = create_refresh_token(identity=str(user.id))
     
     return jsonify({
         'message': 'Login successful',

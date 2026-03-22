@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { tutorAPI } from '../../services/api';
-
+import './TutorChat.css';
 const TutorChat = () => {
     const [messages, setMessages] = useState([]);
     const [inputMessage, setInputMessage] = useState('');
@@ -87,19 +87,23 @@ const TutorChat = () => {
                         if (data.chunk) {
                             assistantMessage += data.chunk;
                             
-                            // Update or add assistant message
+                            // Update or add assistant message safely
                             setMessages(prev => {
                                 const newMessages = [...prev];
-                                if (tempMessageIndex !== null) {
-                                    newMessages[tempMessageIndex].content = assistantMessage;
-                                } else {
+                                const lastIndex = newMessages.length - 1;
+
+                                // If array is empty or the last message is NOT from the assistant, make a new bubble
+                                if (lastIndex < 0 || newMessages[lastIndex].role !== 'assistant') {
                                     newMessages.push({
                                         role: 'assistant',
                                         content: assistantMessage,
                                         timestamp: new Date().toISOString()
                                     });
-                                    tempMessageIndex = newMessages.length - 1;
+                                } else {
+                                    // Otherwise, update the existing bubble's content
+                                    newMessages[lastIndex].content = assistantMessage;
                                 }
+                                
                                 return newMessages;
                             });
                         }

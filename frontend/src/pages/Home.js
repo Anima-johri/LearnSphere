@@ -1,84 +1,67 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import './Home.css'; // Change to Dashboard.css if that's your file name!
 
 const Home = () => {
-    const { user, isEducator } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     return (
-        <div className="home-container">
-            <div className="welcome-section">
-                <h1>Welcome back, {user.name}! 👋</h1>
-                <p className="welcome-subtitle">
-                    Ready to continue your learning journey?
-                </p>
-            </div>
-
-            <div className="quick-actions">
-                <h2>Quick Actions</h2>
-                <div className="actions-grid">
-                    <div className="action-card" onClick={() => navigate('/tutor')}>
-                        <div className="action-icon">💬</div>
-                        <h3>Ask AI Tutor</h3>
-                        <p>Get instant help with any topic</p>
-                    </div>
-
-                    <div className="action-card" onClick={() => navigate('/quiz')}>
-                        <div className="action-icon">📝</div>
-                        <h3>Take a Quiz</h3>
-                        <p>Test your knowledge with adaptive quizzes</p>
-                    </div>
-
-                    <div className="action-card" onClick={() => navigate('/content/upload')}>
-                        <div className="action-icon">📁</div>
-                        <h3>Upload Content</h3>
-                        <p>Add study materials for summarization</p>
-                    </div>
-
-                    <div className="action-card" onClick={() => navigate('/analytics')}>
-                        <div className="action-icon">📊</div>
-                        <h3>View Progress</h3>
-                        <p>Track your performance and insights</p>
-                    </div>
-
-                    {isEducator && (
-                        <div className="action-card" onClick={() => navigate('/educator')}>
-                            <div className="action-icon">👨‍🏫</div>
-                            <h3>Manage Classrooms</h3>
-                            <p>View student progress and analytics</p>
-                        </div>
-                    )}
+        <div className="bento-page-wrapper">
+            <div className="true-bento-grid">
+                
+                {/* 1. Top Left: Welcome Banner (Wide) */}
+                <div className="bento-item bento-welcome">
+                    <h1>Hi, {user?.name || 'Student'} ✨</h1>
+                    <p>What are we learning today?</p>
                 </div>
-            </div>
 
-            <div className="learning-workflow">
-                <h2>Your Learning Workflow</h2>
-                <div className="workflow-steps">
-                    <div className="workflow-step">
-                        <div className="step-number">1</div>
-                        <h3>Upload or Select Content</h3>
-                        <p>Start with your study materials</p>
+                {/* 2. Middle: AI Tutor (Tall Dark Card) */}
+                <div className="bento-item bento-tutor" onClick={() => navigate('/tutor')}>
+                    <div className="bento-icon">🤖</div>
+                    <div>
+                        <h3>AI Tutor</h3>
+                        <p>Chat with your personal AI teacher to decode complex topics.</p>
                     </div>
-                    <div className="workflow-arrow">→</div>
-                    <div className="workflow-step">
-                        <div className="step-number">2</div>
-                        <h3>Study with AI Tutor</h3>
-                        <p>Get personalized explanations</p>
-                    </div>
-                    <div className="workflow-arrow">→</div>
-                    <div className="workflow-step">
-                        <div className="step-number">3</div>
-                        <h3>Take Adaptive Quiz</h3>
-                        <p>Test your understanding</p>
-                    </div>
-                    <div className="workflow-arrow">→</div>
-                    <div className="workflow-step">
-                        <div className="step-number">4</div>
-                        <h3>Review Analytics</h3>
-                        <p>Identify areas to improve</p>
-                    </div>
+                    <button className="bento-btn">→</button>
                 </div>
+
+                {/* 3. Top Right: Quiz */}
+                <div className="bento-item bento-quiz" onClick={() => navigate('/quiz')}>
+                    <div className="bento-icon">⚡</div>
+                    <h3>Quizzes</h3>
+                    <p>Test your knowledge.</p>
+                </div>
+
+                {/* 4. Bottom Left: Upload */}
+                <div className="bento-item bento-upload" onClick={() => navigate('/content/upload')}>
+                    <div className="bento-icon">📁</div>
+                    <h3>Upload</h3>
+                    <p>Add PDFs to learn.</p>
+                </div>
+
+                {/* 5. Bottom Middle: Progress (Now Clickable!) */}
+                <div 
+                    className="bento-item bento-stats" 
+                    onClick={() => navigate('/analytics')} // Or whatever your route is named
+                    style={{ cursor: 'pointer' }}
+                >
+                    <div className="bento-icon">📈</div>
+                    <div>
+                        <h3>Progress</h3>
+                        <p>View your learning stats.</p>
+                    </div>
+                    <button className="bento-btn">→</button>
+                </div>
+
+                {/* 6. Bottom Right: Profile */}
+                <div className="bento-item bento-profile" onClick={() => navigate('/profile')}>
+                    <div className="bento-icon">👤</div>
+                    <h3>Profile</h3>
+                    <p>View your settings.</p>
+                </div>
+
             </div>
         </div>
     );

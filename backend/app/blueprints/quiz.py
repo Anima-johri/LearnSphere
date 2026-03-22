@@ -50,8 +50,7 @@ def generate_quiz(current_user):
             topic=topic,
             content=content_text,
             difficulty=difficulty,
-            num_questions=num_questions,
-            question_types=['multiple_choice', 'true_false', 'short_answer']
+            num_questions=num_questions
         )
         
         # Create quiz record
@@ -68,8 +67,8 @@ def generate_quiz(current_user):
         for idx, q in enumerate(questions):
             safe_q = {
                 'id': idx,
-                'question': q['question'],
-                'type': q['type'],
+                'question': q.get('question', 'Question text missing'),
+                'type': q.get('type', 'multiple_choice'),
                 'options': q.get('options', []),
                 'difficulty': q.get('difficulty', difficulty)
             }

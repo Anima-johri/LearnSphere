@@ -8,3 +8,48 @@ node_modules/
 frontend/node_modules/
 
 .env
+# --- AI & Machine Learning ---
+# Ignore downloaded Hugging Face models and weights
+hub/
+models/
+.cache/
+onxx/
+*.bin
+*.pth
+*.ckpt
+
+# --- Backend (Flask/Python) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+instance/
+.pytest_cache/
+*.db
+*.sqlite
+
+# --- Frontend (React) ---
+node_modules/
+build/
+dist/
+.eslintcache
+.stylelintcache
+*.local
+
+# --- OS & IDE ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.bak
+
+# --- Uploads & Data ---
+# Ignore the actual PDFs and processed text files you upload
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+temp/

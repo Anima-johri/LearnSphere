@@ -8,14 +8,15 @@ def jwt_required_custom(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
         verify_jwt_in_request()
-        current_user_id = get_jwt_identity()
+        current_user_id = int(get_jwt_identity())
         user = User.query.get(current_user_id)
         
         if not user:
             return jsonify({'error': 'User not found'}), 404
         
-        if not user.is_verified:
-            return jsonify({'error': 'Email not verified'}), 403
+        # === VERIFICATION CHECK DISABLED FOR LOCAL DEVELOPMENT ===
+        # if not user.is_verified:
+        #     return jsonify({'error': 'Email not verified'}), 403
         
         return fn(current_user=user, *args, **kwargs)
     return wrapper
@@ -27,14 +28,15 @@ def role_required(*roles):
         @wraps(fn)
         def wrapper(*args, **kwargs):
             verify_jwt_in_request()
-            current_user_id = get_jwt_identity()
+            current_user_id = int(get_jwt_identity())
             user = User.query.get(current_user_id)
             
             if not user:
                 return jsonify({'error': 'User not found'}), 404
             
-            if not user.is_verified:
-                return jsonify({'error': 'Email not verified'}), 403
+            # === VERIFICATION CHECK DISABLED FOR LOCAL DEVELOPMENT ===
+            # if not user.is_verified:
+            #     return jsonify({'error': 'Email not verified'}), 403
             
             if user.role not in roles:
                 return jsonify({

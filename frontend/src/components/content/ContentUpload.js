@@ -1,181 +1,121 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { contentAPI } from '../../services/api';
+import './ContentUpload.css';
 
 const ContentUpload = () => {
-    const [file, setFile] = useState(null);
     const [title, setTitle] = useState('');
-    const [uploading, setUploading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const [file, setFile] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [isDragging, setIsDragging] = useState(false); // New state for visual feedback
     const navigate = useNavigate();
+    const fileInputRef = useRef(null);
 
-    const handleFileChange = (e) => {
-        const selectedFile = e.target.files[0];
-        if (selectedFile) {
-            // Validate file type
-            const validTypes = ['application/pdf', 'text/plain'];
-            if (!validTypes.includes(selectedFile.type)) {
-                setError('Only PDF and TXT files are allowed');
-                setFile(null);
-                return;
-            }
-
-            // Validate file size (10MB max)
-            if (selectedFile.size > 10 * 1024 * 1024) {
-                setError('File size must be less than 10MB');
-                setFile(null);
-                return;
-            }
-
-            setFile(selectedFile);
-            if (!title) {
-                setTitle(selectedFile.name.replace(/\.[^/.]+$/, ''));
-            }
-            setError('');
-        }
-    };
-
+    // 1. Handle the "Drop" event
     const handleDrop = (e) => {
         e.preventDefault();
-        const droppedFile = e.dataTransfer.files[0];
-        if (droppedFile) {
-            const fakeEvent = { target: { files: [droppedFile] } };
-            handleFileChange(fakeEvent);
+        e.stopPropagation();
+        setIsDragging(false);
+
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            setFile(e.dataTransfer.files[0]);
         }
     };
 
+    // 2. Handle Drag Over (Must prevent default to allow drop)
     const handleDragOver = (e) => {
         e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleFileChange = (e) => {
+        if (e.target.files[0]) {
+            setFile(e.target.files[0]);
+        }
     };
 
     const handleUpload = async () => {
-        if (!file) {
-            setError('Please select a file');
-            return;
-        }
-
-        setUploading(true);
-        setError('');
-        setSuccess('');
-        setUploadProgress(0);
-
+        if (!file || !title) return;
+        setLoading(true);
         const formData = new FormData();
         formData.append('file', file);
         formData.append('title', title);
 
         try {
-            // Simulate progress (actual progress tracking would need onUploadProgress)
-            const progressInterval = setInterval(() => {
-                setUploadProgress(prev => Math.min(prev + 10, 90));
-            }, 200);
-
-            const response = await contentAPI.upload(formData);
-            
-            clearInterval(progressInterval);
-            setUploadProgress(100);
-            setSuccess('File uploaded successfully!');
-            
-            setTimeout(() => {
-                navigate('/content');
-            }, 1500);
+            await contentAPI.upload(formData);
+            navigate('/content'); 
         } catch (err) {
-            setError(err.response?.data?.error || 'Upload failed');
-            setUploadProgress(0);
+            console.error("Upload failed", err);
         } finally {
-            setUploading(false);
+            setLoading(false);
         }
     };
 
     return (
-        <div className="content-upload-container">
-            <div className="upload-card">
-                <h2>Upload Learning Material</h2>
-                <p className="subtitle">Upload PDFs or text files to summarize and create flashcards</p>
+        <div className="upload-page-wrapper">
+            <div className="upload-bento-card">
+                <div className="upload-header">
+                    <h1>Upload Learning Material</h1>
+                    <p>Upload PDFs or text files to summarize and create flashcards</p>
+                </div>
 
-                {error && <div className="error-message">{error}</div>}
-                {success && <div className="success-message">{success}</div>}
-
-                <div className="form-group">
-                    <label htmlFor="title">Title</label>
-                    <input
-                        id="title"
-                        type="text"
+                <div className="upload-input-group">
+                    <label className="input-label">Title</label>
+                    <input 
+                        className="bento-input-field"
+                        type="text" 
+                        placeholder="e.g., Chapter 5 - Linear Algebra"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="e.g., Chapter 5 - Linear Algebra"
                     />
                 </div>
 
-                <div
-                    className={`upload-dropzone ${file ? 'has-file' : ''}`}
-                    onDrop={handleDrop}
-                    onDragOver={handleDragOver}
-                >
-                    <input
-                        type="file"
-                        id="file-input"
-                        onChange={handleFileChange}
-                        accept=".pdf,.txt"
-                        style={{ display: 'none' }}
-                    />
-                    
-                    {!file ? (
-                        <label htmlFor="file-input" className="upload-label">
-                            <div className="upload-icon">📁</div>
-                            <p>Drag and drop your file here</p>
-                            <p className="upload-hint">or click to browse</p>
-                            <p className="upload-formats">Supported: PDF, TXT (Max 10MB)</p>
-                        </label>
-                    ) : (
-                        <div className="file-info">
-                            <div className="file-icon">
-                                {file.type === 'application/pdf' ? '📄' : '📝'}
-                            </div>
-                            <div className="file-details">
-                                <p className="file-name">{file.name}</p>
-                                <p className="file-size">
-                                    {(file.size / 1024 / 1024).toFixed(2)} MB
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => setFile(null)}
-                                className="btn-remove"
-                                type="button"
-                            >
-                                ✕
-                            </button>
+                <div className="upload-input-group">
+                    {/* The Active Drop Zone */}
+                    <div 
+                        className={`bento-drop-box-container ${isDragging ? 'dragging' : ''} ${file ? 'has-file' : ''}`}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        onClick={() => fileInputRef.current.click()}
+                    >
+                        <input 
+                            type="file" 
+                            hidden 
+                            ref={fileInputRef}
+                            onChange={handleFileChange} 
+                            accept=".pdf,.txt" 
+                        />
+                        
+                        <div className="folder-icon-bg">{file ? '✅' : '📂'}</div>
+                        
+                        <div className="drop-box-text">
+                            <span className="main-instruction">
+                                {file ? file.name : 'Drag and drop your file here'}
+                            </span>
+                            <span className="sub-instruction">
+                                {file ? 'File attached successfully' : 'or click to browse'}
+                            </span>
+                            <p className="file-limit-info">Supported: PDF, TXT (Max 10MB)</p>
                         </div>
-                    )}
-                </div>
-
-                {uploading && (
-                    <div className="upload-progress">
-                        <div className="progress-bar">
-                            <div
-                                className="progress-fill"
-                                style={{ width: `${uploadProgress}%` }}
-                            />
-                        </div>
-                        <p>{uploadProgress}% uploaded</p>
                     </div>
-                )}
+                </div>
 
-                <div className="upload-actions">
-                    <button
-                        onClick={() => navigate('/content')}
-                        className="btn-secondary"
-                        disabled={uploading}
-                    >
-                        Cancel
-                    </button>
-                    <button
+                <div className="upload-footer-actions">
+                    <button className="btn-cancel-ghost" onClick={() => navigate(-1)}>Cancel</button>
+                    <button 
+                        className="btn-bento-upload-action" 
                         onClick={handleUpload}
-                        className="btn-primary"
-                        disabled={!file || uploading}
+                        disabled={!file || !title || loading}
                     >
-                        {uploading ? 'Uploading...' : 'Upload'}
+                        {loading ? 'Processing...' : 'Upload'}
                     </button>
                 </div>
             </div>

@@ -1,0 +1,130 @@
+/* True Bento UI - No Scrolling */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
+
+/* 1. The Wrapper: Locks the screen size */
+.bento-page-wrapper {
+    height: calc(100vh - 80px); /* Accounts for any navbars you might have */
+    min-height: 600px;
+    width: 100%;
+    display: flex;
+    align-items: center; 
+    justify-content: center; 
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: #f0f2f5 !important;
+    overflow: hidden !important; /* Forces NO SCROLLING */
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* 2. The Strict Bento Grid */
+.true-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 20px;
+    width: 100%;
+    max-width: 1000px;
+    height: 600px; /* Locks the grid height completely */
+}
+
+/* 3. Universal Card Styling */
+.bento-item {
+    border-radius: 32px !important; /* Apple-style massive rounded corners */
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    text-decoration: none;
+}
+
+.bento-item:hover {
+    transform: scale(1.02);
+}
+
+/* --- THE PUZZLE PIECES --- */
+
+/* Top Left: Welcome (Wide) */
+.bento-welcome {
+    grid-column: span 2;
+    background: #fdf2f8 !important; /* Soft pastel pink */
+    color: #831843 !important;
+    cursor: default;
+}
+.bento-welcome h1 { margin: 0; font-size: 2.5rem; font-weight: 700; }
+.bento-welcome p { margin: 8px 0 0 0; font-size: 1.1rem; opacity: 0.8; }
+
+/* Middle: AI Tutor (Tall & Dark) */
+.bento-tutor {
+    grid-column: span 1;
+    grid-row: span 2; /* Makes it tall */
+    background: #0f172a !important; /* Sleek Dark Mode */
+    color: white !important;
+}
+
+/* Top Right: Quiz */
+.bento-quiz {
+    grid-column: span 1;
+    background: #e0f2fe !important; /* Soft blue */
+    color: #0c4a6e !important;
+}
+
+/* Bottom Left: Upload */
+.bento-upload {
+    grid-column: span 1;
+    background: #fef3c7 !important; /* Soft yellow */
+    color: #78350f !important;
+}
+
+/* Bottom Middle: Quick Stats */
+.bento-stats {
+    grid-column: span 1;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    cursor: default;
+}
+
+/* Bottom Right: Profile */
+.bento-profile {
+    grid-column: span 1;
+    background: #dcfce7 !important; /* Soft green */
+    color: #14532d !important;
+}
+
+/* --- Typography & Icons --- */
+.bento-icon {
+    font-size: 2rem;
+    background: rgba(255,255,255,0.4);
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+.bento-tutor .bento-icon {
+    background: rgba(255,255,255,0.1);
+}
+
+.bento-item h3 { margin: 16px 0 0 0; font-size: 1.4rem; font-weight: 700; }
+.bento-item p { margin: 8px 0 0 0; font-size: 0.95rem; opacity: 0.8; line-height: 1.4; }
+
+.bento-btn {
+    margin-top: auto;
+    align-self: flex-start;
+    background: white;
+    color: #0f172a;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

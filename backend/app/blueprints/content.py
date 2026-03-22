@@ -2,7 +2,7 @@ from flask import Blueprint, request, jsonify, current_app
 from werkzeug.utils import secure_filename
 from app.models import Content, UserActivity, db
 from app.utils.decorators import jwt_required_custom
-from app.services.ai_gateway import ai_gateway
+from app.services.local_ai import generate_local_summary, generate_local_flashcards
 import os
 import PyPDF2
 from datetime import datetime
@@ -120,7 +120,7 @@ def summarize_content(current_user, content_id):
             return jsonify({'error': 'No text available to summarize'}), 400
         
         # Generate summary
-        summary = ai_gateway.summarize_content(content.original_text, length)
+        summary = generate_local_summary(content.original_text, length)
         
         # Save summary
         content.summary = summary
@@ -159,7 +159,8 @@ def generate_flashcards(current_user, content_id):
             return jsonify({'error': 'No text available'}), 400
         
         # Generate flashcards
-        flashcards = ai_gateway.generate_flashcards(text, num_cards)
+      # Generate flashcards locally
+        flashcards = generate_local_flashcards(text, num_cards)
         
         # Save flashcards
         content.flashcards = flashcards

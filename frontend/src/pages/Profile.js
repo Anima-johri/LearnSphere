@@ -1,93 +1,66 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import './Profile.css';
 
 const Profile = () => {
-    const { user, updateProfile } = useAuth();
-    const [name, setName] = useState(user.name);
-    const [editing, setEditing] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [success, setSuccess] = useState('');
-    const [error, setError] = useState('');
-
-    const handleSave = async () => {
-        setLoading(true);
-        setSuccess('');
-        setError('');
-
-        try {
-            await updateProfile({ name });
-            setSuccess('Profile updated successfully!');
-            setEditing(false);
-        } catch (err) {
-            setError('Failed to update profile');
-        } finally {
-            setLoading(false);
-        }
-    };
+    const { user } = useAuth();
 
     return (
-        <div className="profile-container">
-            <h2>Profile</h2>
-            
-            {success && <div className="success-message">{success}</div>}
-            {error && <div className="error-message">{error}</div>}
-
-            <div className="profile-card">
-                <div className="profile-avatar-large">
-                    {user.name.charAt(0).toUpperCase()}
-                </div>
-
-                <div className="profile-info">
-                    <div className="info-row">
-                        <label>Name</label>
-                        {editing ? (
-                            <input
-                                type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
-                            />
-                        ) : (
-                            <span>{user.name}</span>
-                        )}
+        <div className="profile-wrapper">
+            <div className="profile-bento-grid">
+                
+                {/* 1. Identity Card */}
+                <div className="bento-card profile-main">
+                    <div className="profile-avatar">
+                        {user?.name ? user.name[0].toUpperCase() : 'S'}
                     </div>
-
-                    <div className="info-row">
-                        <label>Email</label>
-                        <span>{user.email}</span>
-                    </div>
-
-                    <div className="info-row">
-                        <label>Role</label>
-                        <span className="role-badge">{user.role}</span>
-                    </div>
-
-                    <div className="profile-actions">
-                        {editing ? (
-                            <>
-                                <button
-                                    onClick={() => setEditing(false)}
-                                    className="btn-secondary"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    onClick={handleSave}
-                                    disabled={loading}
-                                    className="btn-primary"
-                                >
-                                    {loading ? 'Saving...' : 'Save'}
-                                </button>
-                            </>
-                        ) : (
-                            <button
-                                onClick={() => setEditing(true)}
-                                className="btn-primary"
-                            >
-                                Edit Profile
-                            </button>
-                        )}
+                    <div className="profile-info">
+                        <h2>{user?.name || 'Student Name'}</h2>
+                        <p>{user?.email || 'student@learnsphere.ai'}</p>
                     </div>
                 </div>
+
+                {/* 2. Dynamic Stat (CGPA) */}
+                <div className="bento-card profile-stat">
+                    <div className="stat-num">3.10</div>
+                    <div className="stat-label">Current CGPA</div>
+                </div>
+
+                {/* 3. Discovery Fields */}
+                <div className="bento-card profile-details">
+                    <div className="detail-group">
+                        <label>Academic Field</label>
+                        <input type="text" placeholder="e.g. Industrial Engineering" />
+                    </div>
+                    
+                    <div className="detail-group">
+                        <label>Primary Learning Goal</label>
+                        <select>
+                            <option>Masters in Germany Prep</option>
+                            <option>System Engineer Interview</option>
+                            <option>Standard Coursework</option>
+                        </select>
+                    </div>
+
+                    <div className="detail-group">
+                        <label>Technical Focus</label>
+                        <input type="text" placeholder="e.g. Python, SQL, SBERT" />
+                    </div>
+
+                    <div className="detail-group">
+                        <label>AI Response Language</label>
+                        <select>
+                            <option>English</option>
+                            <option>Hindi</option>
+                            <option>Hinglish (Mixed)</option>
+                        </select>
+                    </div>
+
+                    <button className="save-profile-btn">
+                        Update Learning DNA
+                    </button>
+                </div>
+
             </div>
         </div>
     );

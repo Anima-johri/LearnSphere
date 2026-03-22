@@ -48,7 +48,10 @@ const QuizGenerator = () => {
                 numQuestions
             );
 
-            setQuiz(response.data);
+            if (!response.data.questions || !Array.isArray(response.data.questions)) {
+               throw new Error("Invalid quiz format");
+             }
+setQuiz(response.data);
             setAnswers(new Array(response.data.questions.length).fill(null));
             setStep('taking');
         } catch (err) {

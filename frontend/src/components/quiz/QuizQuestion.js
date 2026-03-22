@@ -17,7 +17,7 @@ const QuizQuestion = ({ question, answer, onAnswer }) => {
 
             {question.type === 'multiple_choice' && (
                 <div className="options-list">
-                    {question.options.map((option, idx) => (
+                    {Array.isArray(question.options) && question.options.map((option, idx) => (
                         <label key={idx} className="option-item">
                             <input
                                 type="radio"
