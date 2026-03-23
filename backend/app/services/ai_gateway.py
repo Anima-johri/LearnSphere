@@ -67,67 +67,30 @@ class AIGateway:
             return f"Error: {str(e)}"
     
     def generate_quiz(
-        self, 
-        topic: str, 
-        content: str = None,
-        difficulty: str = 'medium',
-        num_questions: int = 10,
-        question_types: List[str] = None
-    ) -> List[Dict]:
-        """
-        Generate adaptive quiz questions
-        FR3.1, FR3.2
-        """
-        if question_types is None:
-            question_types = ['multiple_choice', 'true_false', 'short_answer']
-        
-        prompt = f"""Generate {num_questions} quiz questions about: {topic}
+    self, 
+    topic: str, 
+    content: str = None,
+    difficulty: str = 'medium',
+    num_questions: int = 10,
+    question_types: List[str] = None
+) -> List[Dict]:
 
-Difficulty level: {difficulty}
-Question types to include: {', '.join(question_types)}
-
-{f'Based on this content: {content[:2000]}' if content else ''}
-
-Return ONLY a JSON array with this exact structure:
-[
-  {{
-    "question": "question text",
-    "type": "multiple_choice",
-    "options": ["A", "B", "C", "D"],
-    "correct_answer": "A",
-    "explanation": "why this is correct",
-    "difficulty": "medium"
-  }}
-]
-
-Ensure variety: include {len(question_types)} different types.
-For true/false: use options ["True", "False"]
-For short_answer: omit options field
-"""
-        
         try:
-            response = openai.ChatCompletion.create(
-                model=self.model,
-                messages=[
-                    {'role': 'system', 'content': 'You are a quiz generator. Return only valid JSON arrays.'},
-                    {'role': 'user', 'content': prompt}
-                ],
-                temperature=0.7
+            from app.services.local_ai import get_local_ai_service
+
+            local_ai = get_local_ai_service()
+
+            questions = local_ai.generate_local_quiz(
+                topic=topic,
+                text=content,
+                difficulty=difficulty,
+                num_questions=num_questions
             )
-            
-            content = response.choices[0].message.content.strip()
-            
-            # Extract JSON from markdown code blocks if present
-            if content.startswith('```'):
-                content = content.split('```')[1]
-                if content.startswith('json'):
-                    content = content[4:]
-            
-            questions = json.loads(content)
+
             return questions
-        
+
         except Exception as e:
-            print(f"Quiz generation error: {e}")
+            print(f"Local quiz generation error: {e}")
             return self._get_fallback_quiz(topic, num_questions)
     
     def adjust_quiz_difficulty(

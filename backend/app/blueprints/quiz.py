@@ -3,7 +3,7 @@ from app.models import Quiz, QuizResult, Content, UserActivity, db
 from app.utils.decorators import jwt_required_custom
 from app.services.ai_gateway import ai_gateway
 from datetime import datetime
-
+from app.services.local_ai import generate_local_quiz
 quiz_bp = Blueprint('quiz', __name__, url_prefix='/api/v1/quiz')
 
 
@@ -46,9 +46,9 @@ def generate_quiz(current_user):
                 content_text = content.original_text or content.summary
         
         # Generate questions using AI
-        questions = ai_gateway.generate_quiz(
+        questions = generate_local_quiz(
             topic=topic,
-            content=content_text,
+            text=content_text,
             difficulty=difficulty,
             num_questions=num_questions
         )

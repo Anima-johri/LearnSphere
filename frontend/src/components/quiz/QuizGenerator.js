@@ -178,7 +178,10 @@ setQuiz(response.data);
                             min="5"
                             max="20"
                             value={numQuestions}
-                            onChange={(e) => setNumQuestions(parseInt(e.target.value))}
+                            onChange={(e) => {
+    const val = parseInt(e.target.value);
+    setNumQuestions(isNaN(val) ? 5 : val);
+}}
                         />
                     </div>
 
