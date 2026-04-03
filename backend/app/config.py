@@ -8,7 +8,7 @@ class Config:
     # Database
     SQLALCHEMY_DATABASE_URI = os.getenv(
         'DATABASE_URL',
-        'postgresql://learnsphere:learnsphere@localhost:5432/learnsphere'
+        'postgresql://postgres:12345678@localhost:5432/learnsphere'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     

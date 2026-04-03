@@ -4,87 +4,78 @@ from app.utils.decorators import jwt_required_custom
 from app.services.ai_gateway import ai_gateway
 from datetime import datetime
 from app.services.local_ai import generate_local_quiz
-quiz_bp = Blueprint('quiz', __name__, url_prefix='/api/v1/quiz')
+quiz_bp = Blueprint('quiz', __name__, url_prefix='/quiz')
 
-
+print("🔥 QUIZ BLUEPRINT LOADED")
 @quiz_bp.route('/generate', methods=['POST'])
 @jwt_required_custom
 def generate_quiz(current_user):
-    """
-    FR3.1: Quiz Generation
-    FR3.2: Multiple Question Types
-    """
     data = request.get_json()
-    
-    if not data or 'topic' not in data:
-        return jsonify({'error': 'Topic required'}), 400
-    
-    topic = data['topic']
-    content_id = data.get('content_id')
-    difficulty = data.get('difficulty', 'medium')
-    num_questions = data.get('num_questions', 10)
-    
-    # Validate difficulty
-    if difficulty not in ['easy', 'medium', 'hard']:
-        difficulty = 'medium'
-    
-    # Validate number of questions
-    if not isinstance(num_questions, int) or num_questions < 1 or num_questions > 20:
-        num_questions = 10
-    
-    try:
-        content_text = None
-        
-        # If content_id provided, get content for context
-        if content_id:
-            content = Content.query.filter_by(
-                id=content_id,
-                user_id=current_user.id
-            ).first()
-            
-            if content:
-                content_text = content.original_text or content.summary
-        
-        # Generate questions using AI
-        questions = generate_local_quiz(
-            topic=topic,
-            text=content_text,
-            difficulty=difficulty,
-            num_questions=num_questions
-        )
-        
-        # Create quiz record
-        quiz = Quiz(
-            topic=topic,
-            content_id=content_id,
-            questions=questions
-        )
-        db.session.add(quiz)
-        db.session.commit()
-        
-        # Return questions without correct answers
-        safe_questions = []
-        for idx, q in enumerate(questions):
-            safe_q = {
-                'id': idx,
-                'question': q.get('question', 'Question text missing'),
-                'type': q.get('type', 'multiple_choice'),
-                'options': q.get('options', []),
-                'difficulty': q.get('difficulty', difficulty)
-            }
-            safe_questions.append(safe_q)
-        
-        return jsonify({
-            'quiz_id': quiz.id,
-            'topic': topic,
-            'questions': safe_questions,
-            'total_questions': len(safe_questions)
-        }), 201
-    
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({'error': f'Failed to generate quiz: {str(e)}'}), 500
 
+    course_id = data.get("course_id")
+
+    if not course_id:
+        return jsonify({"error": "Course ID required"}), 400
+
+    from app.models import Course, QuizQuestion
+    import random
+
+    course = Course.query.get(course_id)
+
+    if not course:
+        return jsonify({"error": "Course not found"}), 404
+
+    # 🔥 Fetch questions from DB
+    questions = QuizQuestion.query.filter_by(course_id=course_id).all()
+
+    if not questions:
+        return jsonify({"error": "No questions available for this course"}), 404
+
+    # 🔥 Shuffle questions
+    random.shuffle(questions)
+
+    # limit number of questions (optional)
+    questions = questions[:10]
+
+    quiz_data = []
+
+    for idx, q in enumerate(questions):
+        options = [
+            q.option_a,
+            q.option_b,
+            q.option_c,
+            q.option_d
+        ]
+
+        # ✅ Map correct answer LETTER → TEXT BEFORE SHUFFLE
+        correct_map = {
+            "A": q.option_a,
+            "B": q.option_b,
+            "C": q.option_c,
+            "D": q.option_d
+        }
+
+        correct_text = correct_map.get(q.correct_answer, q.option_a)
+
+        # ✅ Shuffle AFTER mapping
+        import random
+        random.shuffle(options)
+
+        quiz_data.append({
+            "id": idx,
+            "question": q.question_text,
+            "type": "multiple_choice",
+            "options": options,
+            "correct_answer": correct_text,  # ✅ FIXED
+            "difficulty": "medium"
+        })
+
+    return jsonify({
+        "quiz_id": 999,  # temporary
+        "topic": course.title,
+        "questions": quiz_data,
+        "total_questions": len(quiz_data)
+    }), 200
 
 @quiz_bp.route('/submit', methods=['POST'])
 @jwt_required_custom
@@ -108,9 +99,9 @@ def submit_quiz(current_user):
     
     try:
         # Fetch quiz
-        quiz = Quiz.query.get(quiz_id)
-        if not quiz:
-            return jsonify({'error': 'Quiz not found'}), 404
+        questions = data.get('questions')
+        if not questions:
+            return jsonify({'error': 'No questions provided'}), 400
         
         # Grade answers and prepare feedback
         results = []
@@ -122,10 +113,10 @@ def submit_quiz(current_user):
             question_id = user_ans.get('question_id')
             answer = user_ans.get('answer', '').strip()
             
-            if question_id >= len(quiz.questions):
+            if question_id >= len(questions):
                 continue
             
-            question = quiz.questions[question_id]
+            question = questions[question_id]
             correct_answer = question['correct_answer']
             
             # Check if correct
@@ -134,7 +125,7 @@ def submit_quiz(current_user):
                 # Case-insensitive comparison for short answer
                 is_correct = answer.lower() == correct_answer.lower()
             else:
-                is_correct = answer == correct_answer
+                is_correct = answer.strip().lower() == correct_answer.strip().lower()
             
             if is_correct:
                 correct_count += 1
@@ -179,8 +170,7 @@ def submit_quiz(current_user):
         # Save result
         quiz_result = QuizResult(
             user_id=current_user.id,
-            quiz_id=quiz_id,
-            topic=quiz.topic,
+            topic="Course Quiz",
             score=score,
             total_questions=total_questions,
             correct_answers=correct_count,
@@ -193,11 +183,10 @@ def submit_quiz(current_user):
         activity = UserActivity(
             user_id=current_user.id,
             activity_type='quiz_completed',
-            description=f'Completed quiz on {quiz.topic} with score {score:.1f}%',
             activity_metadata={
                 'quiz_id': quiz_id,
                 'score': score,
-                'topic': quiz.topic
+                'topic': 'Course Quiz'
             }
         )
         db.session.add(activity)

@@ -96,6 +96,22 @@ def upload_content(current_user):
             os.remove(filepath)
         return jsonify({'error': f'Upload failed: {str(e)}'}), 500
 
+@content_bp.route('/my-content', methods=['GET'])
+@jwt_required_custom
+def get_my_content(current_user):
+    from app.models import Content
+
+    contents = Content.query.filter_by(user_id=current_user.id).all()
+
+    return jsonify({
+        "content": [
+            {
+                "id": c.id,
+                "title": c.title
+            }
+            for c in contents
+        ]
+    }), 200
 
 @content_bp.route('/<int:content_id>/summarize', methods=['POST'])
 @jwt_required_custom

@@ -1,0 +1,127 @@
+id,course_id,title,content,order,video_url,resources
+1,1,Introduction to Python,"Python is a high-level, interpreted programming language known for its simplicity and readability.
+It is widely used in web development, data science, AI, automation, and more.
+
+Example:
+print(""Hello World"")
+
+Key Features:
+- Easy to learn
+- Cross-platform
+- Huge community support
+- Extensive libraries",1,,[]
+2,1,Variables and Data Types,"Variables store data values. Python is dynamically typed.
+
+Example:
+x = 10
+name = ""Anima""
+pi = 3.14
+
+Data Types:
+- int
+- float
+- str
+- bool",2,,[]
+3,1,Operators,"Operators perform operations.
+
+Example:
+a = 10
+b = 5
+print(a + b)  # 15
+
+Types:
+- Arithmetic (+, -, *)
+- Comparison (==, !=)
+- Logical (and, or)",3,,[]
+4,1,Control Flow,"Control flow manages decision-making.
+
+Example:
+x = 10
+if x > 5:
+    print(""Greater"")
+
+Includes:
+- if, elif, else",4,,[]
+5,1,Loops,"Loops repeat code.
+
+Example:
+for i in range(5):
+    print(i)
+
+Types:
+- for loop
+- while loop",5,,[]
+6,1,Functions,"Functions organize code.
+
+Example:
+def add(a, b):
+    return a + b
+
+print(add(2,3))",6,,[]
+7,1,Lists,"Lists store multiple items.
+
+Example:
+arr = [1,2,3]
+print(arr[0])
+
+Methods:
+append(), remove()",7,,[]
+8,1,Tuples,"Tuples are immutable lists.
+
+Example:
+t = (1,2,3)",8,,[]
+9,1,Sets,"Sets store unique values.
+
+Example:
+s = {1,2,3}",9,,[]
+10,1,Dictionaries,"Key-value pairs.
+
+Example:
+d = {""name"": ""Anima""}",10,,[]
+11,1,Strings,"String manipulation.
+
+Example:
+text = ""Hello""
+print(text.upper())",11,,[]
+12,1,File Handling,"Read/write files.
+
+Example:
+with open(""file.txt"") as f:
+    print(f.read())",12,,[]
+13,1,Exception Handling,"Handle errors.
+
+Example:
+try:
+    x = 1/0
+except:
+    print(""Error"")",13,,[]
+14,1,OOP,"Object Oriented Programming.
+
+Example:
+class Car:
+    def __init__(self):
+        pass",14,,[]
+15,1,Modules,"Import modules.
+
+Example:
+import math
+print(math.sqrt(4))",15,,[]
+16,1,Libraries,"Popular libraries:
+- numpy
+- pandas
+- matplotlib",16,,[]
+17,1,APIs,"Working with APIs.
+
+Example:
+import requests",17,,[]
+18,1,Databases,"Connect to DB.
+
+Example:
+import sqlite3",18,,[]
+19,1,Testing,"Unit testing.
+
+Example:
+assert 2+2 == 4",19,,[]
+20,1,Debugging,Debug code using print and tools.,20,,[]
+21,1,Optimization,Improve performance.,21,,[]
+22,1,Project,Build real-world apps.,22,,[]

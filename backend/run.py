@@ -6,7 +6,7 @@ from app.models import User
 # Get configuration from environment
 config_name = os.getenv('FLASK_ENV', 'development')
 app = create_app(config_name)
-
+print(app.url_map)
 @app.cli.command('init-db')
 def init_db():
     """Initialize the database."""
